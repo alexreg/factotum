@@ -346,8 +346,6 @@ class Factum(Typer):
         deprecated: bool = Default(False),
         align_option_groups: Optional[bool] = Default(None),
         show_constraints: Optional[bool] = Default(None),
-        # Completion
-        add_completion: bool = True,
     ):
         def check_cls(cls: Optional[Type]) -> None:
             if cls is not None and not issubclass(cls, FactumGroup):
@@ -390,7 +388,6 @@ class Factum(Typer):
             deprecated=deprecated,
             align_option_groups=align_option_groups,
             show_constraints=show_constraints,
-            add_completion=add_completion,
         )
 
         @self.callback()

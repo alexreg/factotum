@@ -178,11 +178,9 @@ def load_factum(ctx: click.Context) -> Optional[Factum]:
             )
             raise Exit(1)
 
-    factum: Optional[Factum] = getattr(module_obj, "factum", None)
+    factum = cast(Optional[Factum], getattr(module_obj, "factum", None))
     if factum is None:
         return None
-
-    factum._add_completion = False
 
     return factum
 
