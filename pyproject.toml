@@ -18,7 +18,6 @@ classifiers = [
   "Programming Language :: Python",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3 :: Only",
-  "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
@@ -51,12 +50,13 @@ repository = "https://github.com/alexreg/factotum"
 version = "0.1.0"
 
 [tool.poetry.dependencies]
+click = ">=8.5.0,<9.0"
+cloup = "^4.0"
 colorama = "^0.4.6"
 docstring_parser = "^0.17"
-python = "^3.8.1"
+python = "^3.11.0"
 shellingham = "^1.5.0"
-typer-cloup = "^0.11.0"
-varname = "^0.10.0"
+typer-cloup = "^0.12.0"
 
 [tool.poetry.group.dev.dependencies]
 autoflake = "^2.0.2"
