@@ -1,4 +1,4 @@
-from typing import *
+from typing import Any
 
 import typer_cloup as typer
 
@@ -12,4 +12,4 @@ class CustomContext(typer.Context):
 
 
 class CustomCommand(Command):
-    context_class: Type[typer.Context] = CustomContext
+    context_class: Any = CustomContext

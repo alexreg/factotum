@@ -1,7 +1,8 @@
+import subprocess
 import sys
 from gettext import gettext as _
 from pathlib import Path
-from typing import *
+from typing import Any, Callable, List, Optional, Type, cast
 
 import click
 import cloup
@@ -14,7 +15,6 @@ import factotum.main
 from factotum.main import Factum, FactumContext
 
 from . import __version__
-from .errors import *
 
 app = typer.Typer(
     context_settings=typer.Context.settings(
@@ -47,7 +47,7 @@ class AppContext(typer.Context):
 
 
 class AppGroup(TyperGroup):
-    context_class: Type[typer.Context] = AppContext
+    context_class: Any = AppContext
 
     _run_added: bool = False
 
@@ -66,9 +66,9 @@ class AppGroup(TyperGroup):
         self.maybe_add_run(ctx)
         return super().list_commands(ctx)
 
-    def get_command(self, ctx: click.Context, name: str) -> Optional[click.Command]:
+    def get_command(self, ctx: click.Context, cmd_name: str) -> Optional[click.Command]:
         self.maybe_add_run(ctx)
-        return super().get_command(ctx, name)
+        return super().get_command(ctx, cmd_name)
 
     def invoke(self, ctx: click.Context) -> Any:
         self.maybe_add_run(ctx)
@@ -372,13 +372,10 @@ def docs(
 
 
 def run(*args: Any, **kwargs: Any) -> Any:
-    import subprocess
-
     try:
-        try:
-            exit_code = app(standalone_mode=True, *args, **kwargs)
-        except subprocess.CalledProcessError as e:
-            raise CalledProcessError(e) from e
+        exit_code = app(standalone_mode=True, *args, **kwargs)
+    except subprocess.CalledProcessError as e:
+        sys.exit(e.returncode)
     except click.ClickException as e:
         e.show()
         sys.exit(e.exit_code)

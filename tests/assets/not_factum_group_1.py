@@ -1,5 +1,5 @@
-import typer_cloup as typer
+from typer_cloup.core import TyperGroup
 
 from factotum import *
 
-factum = Factum(cls=typer.main.TyperGroup)
+factum = Factum(cls=TyperGroup)

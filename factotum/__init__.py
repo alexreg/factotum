@@ -2,13 +2,8 @@
 
 from importlib import metadata
 
-try:
-    from click.utils import _get_binary_stream as get_binary_stream
-    from click.utils import _get_text_stream as get_text_stream
-except ImportError:
-    # Click 8.1 exposes these without the leading underscore.
-    from click.utils import get_binary_stream as get_binary_stream
-    from click.utils import get_text_stream as get_text_stream
+from click import get_binary_stream as get_binary_stream
+from click import get_text_stream as get_text_stream
 from typer_cloup import Abort as Abort
 from typer_cloup import Argument as Argument
 from typer_cloup import BadParameter as BadParameter

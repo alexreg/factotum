@@ -1,24 +1,37 @@
 from os import PathLike
 from pathlib import Path, PurePath
 from types import ModuleType
-from typing import *
+from typing import (
+    TYPE_CHECKING,
+    Any,
+    Callable,
+    ClassVar,
+    Dict,
+    Iterable,
+    List,
+    Optional,
+    Sequence,
+    Type,
+    TypeVar,
+    Union,
+    cast,
+    overload,
+)
 
 import click
 import cloup
 import typer_cloup as typer
 from typer_cloup import Typer, colors
-from typer_cloup.core import TyperArgument, TyperOption
-from typer_cloup.main import TyperCommand, TyperGroup
+from typer_cloup.core import TyperArgument, TyperCommand, TyperGroup, TyperOption
 from typer_cloup.models import CommandFunctionType, Default, DefaultPlaceholder
-from varname import nameof
 
 if TYPE_CHECKING:  # pragma: no cover
+    from click.shell_completion import CompletionItem
     from cloup.constraints import BoundConstraintSpec
 
     F = TypeVar("F", bound=Callable)
 
-    def cache(f: F) -> F:
-        pass
+    def cache(f: F) -> F: ...
 
 else:
     from functools import cache
@@ -100,12 +113,10 @@ class FactumContext(typer.Context):
         raise FactotumError("root context not found")  # pragma: no cover
 
     @overload
-    def param(self, name: str) -> Any:
-        ...
+    def param(self, name: str) -> Any: ...
 
     @overload
-    def param(self, name: str, typ: Type[T]) -> T:
-        ...
+    def param(self, name: str, typ: Type[T]) -> T: ...
 
     @cache
     def param(self, name: str, typ: Optional[Type[T]] = None) -> T | Any:
@@ -159,12 +170,12 @@ class FactumContext(typer.Context):
 
 
 class FactumCommand(TyperCommand):
-    context_class: Type[typer.Context] = FactumContext
+    context_class: Any = FactumContext
 
     def __init_subclass__(cls) -> None:
         if not issubclass(cls.context_class, FactumContext):
             raise TypeError(
-                f"`{nameof(cls.context_class)}` is not instance of `{FactumContext.__name__}`"
+                f"`{cls.context_class.__name__}` is not instance of `{FactumContext.__name__}`"
             )
 
         return super().__init_subclass__()
@@ -180,7 +191,7 @@ class FactumCommand(TyperCommand):
 
 
 class FactumGroup(FactumCommand, TyperGroup):
-    pass
+    context_class: Any = FactumContext
 
 
 class FactumArgument(TyperArgument):
@@ -200,7 +211,7 @@ class FactumArgument(TyperArgument):
         shell_complete: Optional[
             Callable[
                 [click.Context, click.Parameter, str],
-                Union[List["click.shell_completion.CompletionItem"], List[str]],
+                Union[List[CompletionItem], List[str]],
             ]
         ] = None,
         convertor: Optional[Any] = None,
@@ -249,7 +260,7 @@ class FactumOption(TyperOption):
         shell_complete: Optional[
             Callable[
                 [click.Context, click.Parameter, str],
-                Union[List["click.shell_completion.CompletionItem"], List[str]],
+                Union[List[CompletionItem], List[str]],
             ]
         ] = None,
         convertor: Optional[Any] = None,
@@ -304,7 +315,7 @@ class Factum(Typer):
     """A factum: a CLI interface for a set of tasks."""
 
     default_context_settings: ClassVar[Dict[str, Any]] = typer.Context.settings(
-        auto_envvar_prefix="",
+        auto_envvar_prefix=cast(Any, ""),
         formatter_settings=cloup.HelpFormatter.settings(
             col1_max_width=40,
         ),
@@ -350,12 +361,12 @@ class Factum(Typer):
         def check_cls(cls: Optional[Type]) -> None:
             if cls is not None and not issubclass(cls, FactumGroup):
                 raise TypeError(
-                    f"`{nameof(cls)}` is not `{FactumGroup.__name__}` or subclass"
+                    f"`{cls.__name__}` is not `{FactumGroup.__name__}` or subclass"
                 )
 
-        if isinstance(cls, DefaultPlaceholder) and cls.value:
-            check_cls(cls.value)  # pragma: no cover
-        elif cls:
+        if isinstance(cls, DefaultPlaceholder):
+            cls = cast(Optional[Type[TyperGroup]], cls.value)
+        if cls:
             check_cls(cls)
 
         context_settings = {
@@ -422,12 +433,12 @@ class Factum(Typer):
         def check_cls(cls: Optional[Type]) -> None:
             if cls is not None and not issubclass(cls, FactumGroup):
                 raise TypeError(
-                    f"`{nameof(cls)}` is not `{FactumGroup.__name__}` or subclass"
+                    f"`{cls.__name__}` is not `{FactumGroup.__name__}` or subclass"
                 )
 
-        if isinstance(cls, DefaultPlaceholder) and cls.value:
-            check_cls(cls.value)  # pragma: no cover
-        elif cls:
+        if isinstance(cls, DefaultPlaceholder):
+            cls = cast(Optional[Type[TyperGroup]], cls.value)
+        if cls:
             check_cls(cls)
 
         return super().callback(
@@ -466,7 +477,7 @@ class Factum(Typer):
         help: Optional[str] = None,
         epilog: Optional[str] = None,
         short_help: Optional[str] = None,
-        options_metavar: str = "[OPTIONS]",
+        options_metavar: Optional[str] = "[OPTIONS]",
         add_help_option: bool = True,
         no_args_is_help: bool = False,
         hidden: bool = False,
@@ -477,7 +488,7 @@ class Factum(Typer):
         def check_cls(cls: Optional[Type]) -> None:
             if cls is not None and not issubclass(cls, FactumCommand):
                 raise TypeError(
-                    f"`{nameof(cls)}` is not `{FactumCommand.__name__}` or subclass"
+                    f"`{cls.__name__}` is not `{FactumCommand.__name__}` or subclass"
                 )
 
         check_cls(cls)
@@ -493,7 +504,7 @@ class Factum(Typer):
             help=help,
             epilog=epilog,
             short_help=short_help,
-            options_metavar=options_metavar,
+            options_metavar=cast(str, options_metavar),
             add_help_option=add_help_option,
             no_args_is_help=no_args_is_help,
             hidden=hidden,
@@ -504,7 +515,7 @@ class Factum(Typer):
 
     def add_sub(
         self,
-        factum: Union["Typer", Union[str, PathLike]],  # type: ignore
+        typer_instance: Union["Typer", Union[str, PathLike]],  # type: ignore
         *,
         name: Optional[str] = Default(None),
         cls: Optional[Type[TyperGroup]] = Default(None),
@@ -533,19 +544,19 @@ class Factum(Typer):
         def check_cls(cls: Optional[Type]) -> None:
             if cls is not None and not issubclass(cls, FactumGroup):
                 raise TypeError(
-                    f"`{nameof(cls)}` is not `{FactumGroup.__name__}` or subclass"
+                    f"`{cls.__name__}` is not `{FactumGroup.__name__}` or subclass"
                 )
 
-        if isinstance(cls, DefaultPlaceholder) and cls.value:
-            check_cls(cls.value)  # pragma: no cover
-        elif cls:
+        if isinstance(cls, DefaultPlaceholder):
+            cls = cast(Optional[Type[TyperGroup]], cls.value)
+        if cls:
             check_cls(cls)
 
-        if isinstance(factum, (str, PathLike)):
-            factum = Factum.load(factum)
+        if isinstance(typer_instance, (str, PathLike)):
+            typer_instance = Factum.load(typer_instance)
 
         return super().add_sub(
-            factum,
+            typer_instance,
             name=name,
             cls=cls or FactumGroup,
             invoke_without_command=invoke_without_command,
@@ -611,7 +622,7 @@ def cli_verbose() -> Optional[bool]:
     if ctx is None:
         return None
 
-    root_ctx = typer.Context.find_root(ctx)
+    root_ctx = ctx.find_root()
     if root_ctx is None:
         return None
 
@@ -619,13 +630,11 @@ def cli_verbose() -> Optional[bool]:
 
 
 @overload
-def param(name: str) -> Any:
-    ...
+def param(name: str) -> Any: ...
 
 
 @overload
-def param(name: str, typ: Type[T]) -> T:
-    ...
+def param(name: str, typ: Type[T]) -> T: ...
 
 
 @cache

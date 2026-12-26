@@ -1,6 +1,6 @@
-import typer_cloup as typer
+from typer_cloup.core import TyperGroup
 
 from factotum import *
 
 factum = Factum()
-factum.add_sub(Factum(), cls=typer.main.TyperGroup)
+factum.add_sub(Factum(), cls=TyperGroup)
